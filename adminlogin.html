@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gym Membership Login</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <script>
+    tailwind.config = {
+        darkMode: "class",
+        theme: {
+            extend: {
+                colors: {
+                    "primary": "#1193d4",
+                    "background-light": "#f6f7f8",
+                    "background-dark": "#101c22",
+                    "secondary": "hsl(56, 99%, 52%)", // Yellow/Gold highlight
+                },
+                fontFamily: { "sans": ["Inter", "sans-serif"] },
+                borderRadius: { "DEFAULT": "0.5rem", "lg": "0.75rem", "xl": "1rem", "full": "9999px" },
+            },
+        },
+    }
+  </script>
+  <style>
+    /* Custom styling for centering and background */
+    body {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #101c22;
+        padding: 1rem;
+    }
+    .form-switch-btn.active {
+        background-color: theme('colors.primary');
+        color: white;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2), 0 2px 4px -2px rgba(0, 0, 0, 0.2);
+    }
+    .form-switch-btn {
+        transition: all 0.2s ease;
+    }
+  </style>
+</head>
+<body>
+
+<div class="w-full max-w-lg mx-auto bg-gray-800 rounded-xl shadow-2xl overflow-hidden">
+    <div class="px-8 py-8 md:px-10">
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-gray-100 flex items-center justify-center space-x-2">
+                <span class="material-symbols-outlined text-secondary text-4xl">fitness_center</span>
+                <span>Gym Admin Portal</span>
+            </h1>
+            <p class="text-gray-400 mt-2">Sign in to manage your facility.</p>
+        </div>
+
+        <div class="flex p-1 bg-gray-700 rounded-lg mb-8">
+            <button id="memberBtn" class="form-switch-btn w-1/2 py-2 rounded-lg text-sm font-medium text-gray-300 hover:bg-gray-600">Member Login</button>
+            <button id="adminBtn" class="form-switch-btn active w-1/2 py-2 rounded-lg text-sm font-medium text-white bg-primary hover:bg-primary/90">Admin Login</button>
+        </div>
+
+        <div class="relative min-h-[300px]">
+            
+            <form id="adminForm" class="space-y-6">
+                <div>
+                    <label for="admin-username" class="block text-sm font-medium text-gray-300 mb-2">Username</label>
+                    <input type="text" id="admin-username" name="username" required class="w-full px-4 py-3 rounded-lg bg-gray-700 border-gray-600 text-gray-100 placeholder-gray-400 focus:ring-primary focus:border-primary transition" placeholder="admin">
+                </div>
+                <div>
+                    <label for="admin-password" class="block text-sm font-medium text-gray-300 mb-2">Password</label>
+                    <input type="password" id="admin-password" name="password" required class="w-full px-4 py-3 rounded-lg bg-gray-700 border-gray-600 text-gray-100 placeholder-gray-400 focus:ring-primary focus:border-primary transition" placeholder="password">
+                    <p class="mt-1 text-xs text-gray-500">Hint: Use **admin** / **12345** (seeded in the Flask app)</p>
+                </div>
+                <button type="submit" class="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-primary hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition duration-150">
+                    Login
+                </button>
+            </form>
+
+            <form id="memberForm" class="space-y-6 hidden absolute top-0 left-0 w-full">
+                <div>
+                    <label for="member-username" class="block text-sm font-medium text-gray-300 mb-2">Member ID or Email</label>
+                    <input type="text" id="member-username" name="username" required class="w-full px-4 py-3 rounded-lg bg-gray-700 border-gray-600 text-gray-100 placeholder-gray-400 focus:ring-secondary focus:border-secondary transition" placeholder="Your ID/Email">
+                </div>
+                <div>
+                    <label for="member-password" class="block text-sm font-medium text-gray-300 mb-2">Password</label>
+                    <input type="password" id="member-password" name="password" required class="w-full px-4 py-3 rounded-lg bg-gray-700 border-gray-600 text-gray-100 placeholder-gray-400 focus:ring-secondary focus:border-secondary transition" placeholder="••••••••">
+                </div>
+                <button type="submit" class="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-gray-900 bg-secondary hover:bg-yellow-400 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-secondary transition duration-150">
+                    Member Sign In
+                </button>
+                <p class="text-center text-sm text-gray-400 mt-4">
+                    New Member? 
+                    <a href="register.html" class="font-medium text-primary hover:text-blue-400">Register Here</a>
+                </p>
+            </form>
+        </div>
+
+        <div id="messageBox" class="mt-6 p-3 rounded-lg text-center text-sm hidden"></div>
+
+    </div>
+</div>
+
+<script>
+    // --- Configuration ---
+    const API_BASE_URL = 'http://127.0.0.1:5000/api'; 
+
+    // --- DOM Elements ---
+    const memberBtn = document.getElementById('memberBtn');
+    const adminBtn = document.getElementById('adminBtn');
+    const memberForm = document.getElementById('memberForm');
+    const adminForm = document.getElementById('adminForm');
+    const messageBox = document.getElementById('messageBox');
+    
+    // --- Utility Functions ---
+
+    function showMessage(message, type = 'info') {
+        messageBox.textContent = message;
+        messageBox.classList.remove('hidden', 'bg-red-800/50', 'text-red-300', 'bg-green-800/50', 'text-green-300');
+        
+        if (type === 'success') {
+            messageBox.classList.add('bg-green-800/50', 'text-green-300');
+        } else if (type === 'error') {
+            messageBox.classList.add('bg-red-800/50', 'text-red-300');
+        }
+        messageBox.classList.remove('hidden');
+        setTimeout(() => { messageBox.classList.add('hidden'); }, 4000);
+    }
+    
+    // Tab switching logic
+    function switchTab(showBtn, hideBtn, showForm, hideForm) {
+      showForm.classList.remove('hidden');
+      hideForm.classList.add('hidden');
+      
+      showBtn.classList.add('active', 'bg-primary', 'text-white', 'hover:bg-primary/90');
+      showBtn.classList.remove('text-gray-300', 'hover:bg-gray-600');
+      
+      hideBtn.classList.remove('active', 'bg-primary', 'text-white', 'hover:bg-primary/90');
+      hideBtn.classList.add('text-gray-300', 'hover:bg-gray-600');
+    }
+    
+    memberBtn.addEventListener('click', () => switchTab(memberBtn, adminBtn, memberForm, adminForm));
+    adminBtn.addEventListener('click', () => switchTab(adminBtn, memberBtn, adminForm, memberForm));
+
+
+    // --- Event Handlers (API Integration) ---
+
+    adminForm.addEventListener('submit', (e) => handleLogin(e, 'admin'));
+    memberForm.addEventListener('submit', (e) => handleLogin(e, 'member'));
+
+    /**
+     * Handles the login logic for both admins and members.
+     */
+    async function handleLogin(e, role) {
+        // Prevent the form from navigating directly
+        e.preventDefault(); 
+        
+        const form = e.target;
+        const submitBtn = form.querySelector('button[type="submit"]');
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Logging in...';
+
+        if (role === 'admin') {
+            const username = document.getElementById('admin-username').value;
+            const password = document.getElementById('admin-password').value;
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const result = await response.json();
+
+                if (response.ok) {
+                    showMessage(`Admin Login successful! Redirecting...`, 'success');
+                    setTimeout(() => {
+                        window.location.href = 'admin-dashboard.html';
+                    }, 500);
+                } else {
+                    showMessage(result.message || 'Login failed.', 'error');
+                }
+            } catch (error) {
+                console.error('Network Error:', error);
+                showMessage('Could not connect to the server (Is Flask running?).', 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Login';
+            }
+            
+        } else {
+            // *** THIS IS THE CORRECTED CODE FOR MEMBER LOGIN ***
+            const username = document.getElementById('member-username').value;
+            const password = document.getElementById('member-password').value;
+
+            try {
+                // Calls the new /api/auth/member-login endpoint
+                const response = await fetch(`${API_BASE_URL}/auth/member-login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const result = await response.json();
+
+                if (response.ok) {
+                    showMessage(`Welcome back, ${result.user.first_name}!`, 'success');
+                    // Redirect to the main homepage
+                    setTimeout(() => {
+                        window.location.href = 'index-2.html'; 
+                    }, 500);
+                } else {
+                    showMessage(result.message || 'Login failed.', 'error');
+                }
+            } catch (error) {
+                console.error('Network Error:', error);
+                showMessage('Could not connect to the server.', 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Member Sign In';
+            }
+        }
+    }
+</script>
+</body>
+</html>
